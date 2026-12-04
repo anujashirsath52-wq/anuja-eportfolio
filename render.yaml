@@ -1,0 +1,23 @@
+# Render Blueprint for a persistent portfolio deployment.
+# This uses a paid Starter web service + persistent disk so uploads and database survive restarts.
+services:
+  - type: web
+    name: anuja-live-eportfolio
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    healthCheckPath: /
+    disk:
+      name: portfolio-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      - key: PORTFOLIO_SECRET
+        generateValue: true
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
